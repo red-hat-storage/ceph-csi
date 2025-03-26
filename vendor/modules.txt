@@ -196,7 +196,7 @@ github.com/ceph/ceph-csi/api/deploy/ocp
 # github.com/ceph/ceph-nvmeof/lib/go/nvmeof v0.0.0-20260706125253-734ddd0a44b2
 ## explicit; go 1.25.0
 github.com/ceph/ceph-nvmeof/lib/go/nvmeof
-# github.com/ceph/go-ceph v0.42.1
+# github.com/ceph/go-ceph v0.42.1 => github.com/red-hat-storage/go-ceph v0.42.1-0.20261130094140-e4a81af05186
 ## explicit; go 1.26.0
 github.com/ceph/go-ceph/cephfs
 github.com/ceph/go-ceph/cephfs/admin
@@ -1316,5 +1316,6 @@ sigs.k8s.io/structured-merge-diff/v6/value
 ## explicit; go 1.22
 sigs.k8s.io/yaml
 # github.com/ceph/ceph-csi/api => ./api
+# github.com/ceph/go-ceph => github.com/red-hat-storage/go-ceph v0.42.1-0.20261130094140-e4a81af05186
 # k8s.io/client-go => k8s.io/client-go v0.37.0
 # github.com/container-storage-interface/spec => github.com/container-storage-interface/spec v1.12.0
