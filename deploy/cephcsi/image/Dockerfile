@@ -1,6 +1,6 @@
 ARG SRC_DIR="/go/src/github.com/ceph/ceph-csi/"
 ARG GO_ARCH
-ARG BASE_IMAGE="quay.io/rockylinux/rockylinux:10"
+ARG BASE_IMAGE
 ARG FINAL_BASE_IMAGE="quay.io/rockylinux/rockylinux:10-minimal"
 
 FROM ${BASE_IMAGE} AS updated_base
@@ -90,11 +90,9 @@ LABEL maintainers="Ceph-CSI Authors" \
 COPY --from=builder ${SRC_DIR}/_output/cephcsi /usr/local/bin/cephcsi
 
 RUN true \
-  && rpm -ivh ${CEPH_RELEASE_RPM} \
-  && microdnf -y install \
-    kmod nfs-utils nvme-cli epel-release psmisc e2fsprogs xfsprogs cryptsetup attr logrotate \
-    --setopt=install_weak_deps=0 --setopt=tsflags=nodocs \
-  && microdnf -y install --enablerepo=crb thrift librados2 librbd1 libcephfs2 ceph-common ceph-fuse rbd-nbd btrfs-progs --setopt=install_weak_deps=0 --setopt=tsflags=nodocs \
+  && rpm -ivh https://download.ceph.com/rpm-${CEPH_VERSION}/el9/noarch/ceph-release-1-1.el9.noarch.rpm \
+  && microdnf -y install kmod nfs-utils nvme-cli epel-release psmisc e2fsprogs xfsprogs cryptsetup --setopt=install_weak_deps=0 --setopt=tsflags=nodocs \
+  && microdnf -y install thrift librados2 librbd1 libcephfs2 ceph-common ceph-fuse rbd-nbd --setopt=install_weak_deps=0 --setopt=tsflags=nodocs \
   && microdnf clean all \
   && true
 
