@@ -46,6 +46,8 @@ require (
 	k8s.io/utils v0.0.0-20260707023825-cf1189d6abe3
 )
 
+replace github.com/ceph/go-ceph => github.com/red-hat-storage/go-ceph v0.42.1-0.20261130094140-e4a81af05186
+
 require (
 	// sigs.k8s.io/controller-runtime wants this version, it gets replaced below
 	k8s.io/client-go v12.0.0+incompatible

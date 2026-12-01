@@ -1,4 +1,4 @@
-ARG BASE_IMAGE="quay.io/rockylinux/rockylinux:10"
+ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 
 ARG GOROOT=/usr/local/go
@@ -20,14 +20,26 @@ RUN source /build.env \
     && go version \
     && true
 
+# TODO: remove the following cmd, when issues
+# https://github.com/ceph/ceph-container/issues/2034
+# https://github.com/ceph/ceph-container/issues/2141 are fixed.
+RUN true \
+     && . /etc/os-release \
+     && OS_NAME="$ID" \
+     && OS_VERSION="$(echo $VERSION_ID | cut -d. -f1)" \
+     && (if [ "$OS_NAME" = centos -a "$OS_VERSION" = 8 ]; then find /etc/yum.repos.d/ -name '*.repo' -exec sed -i -e 's|^mirrorlist=|#mirrorlist=|g' -e 's|^#baseurl=http://mirror.centos.org|baseurl=https://vault.centos.org|g'  {} \; ; fi ) \
+     && if [ ! -f /etc/yum.repos.d/ceph.repo -a "$CEPH_IS_DEVEL" = true ]; then if [ -z "$CEPH_SHA1" ]; then CEPH_SHA1="$(sed -n 's/.*CEPH_GIT_VER *= *"\(.*\)".*/\1/p' /usr/bin/ceph)"; fi ; yum reinstall -y "$(curl -fs "https://shaman.ceph.com/api/search/?project=ceph&distros=${OS_NAME}/${OS_VERSION}/$(uname -m)&flavor=default&ref=${CEPH_REF}&sha1=${CEPH_SHA1:-latest}" | jq -r .[0].url)/noarch/ceph-release-1-0.el${OS_VERSION}.noarch.rpm"; fi \
+     && if [ ! -f /etc/yum.repos.d/ceph.repo -a "$CEPH_IS_DEVEL" != true ]; then yum reinstall -y "https://download.ceph.com/rpm-${CEPH_REF}/el${OS_VERSION}/noarch/ceph-release-1-1.el${OS_VERSION}.noarch.rpm"; fi \
+     && ( dnf config-manager --disable tcmu-runner,tcmu-runner-source,tcmu-runner-noarch,ceph-iscsi,ganesha || true ) \
+     && true
+
+RUN mkdir -p /etc/selinux && touch /etc/selinux/config
+
 # other/conflicting versions of protobuf get installed as dependency
-RUN dnf -y remove protobuf
+RUN dnf -y --setopt=tsflags=noscripts remove protobuf
 
 RUN source /build.env \
-    && rpm -ivh ${CEPH_RELEASE_RPM} \
-    && dnf -y install epel-release \
-    && dnf -y --nobest update \
-    && dnf -y install --enablerepo=crb \
+    && dnf -y install \
 	git \
 	make \
 	gcc \

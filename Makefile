@@ -56,7 +56,8 @@ GO_PROJECT=github.com/ceph/ceph-csi
 
 CEPH_VERSION ?= $(shell . $(CURDIR)/build.env ; echo $${CEPH_VERSION})
 # The 'ceph_preview' tag may be needed for unstable/unreleased APIs.
-GO_TAGS_LIST ?= $(CEPH_VERSION) ceph_preview
+# The 'ibm_ceph_group_mirror' tag is needed for mirror group APIs.
+GO_TAGS_LIST ?= $(CEPH_VERSION) ceph_preview ibm_ceph_group_mirror
 
 # CephCSI currently has 4 modules in these directories.
 GO_MODULES_LIST = ./ e2e/ api/ actions/retest
@@ -298,7 +299,7 @@ CEPHCSI_IMAGE_BUILD_ARGS = -f deploy/cephcsi/image/Dockerfile . --build-arg CSI_
 image-cephcsi: CEPH_RELEASE_RPM ?= $(shell . $(CURDIR)/build.env ; echo $${CEPH_RELEASE_RPM})
 image-cephcsi: GOARCH ?= $(shell go env GOARCH 2>/dev/null)
 image-cephcsi: .container-cmd
-	$(CONTAINER_CMD) build $(CPUSET) -t $(CSI_IMAGE) $(CEPHCSI_IMAGE_BUILD_ARGS)
+	$(CONTAINER_CMD) build $(CPUSET) -t $(CSI_IMAGE) -f deploy/cephcsi/image/Dockerfile . --build-arg CSI_IMAGE_NAME=$(CSI_IMAGE_NAME) --build-arg CSI_IMAGE_VERSION=$(CSI_IMAGE_VERSION) --build-arg GIT_COMMIT=$(GIT_COMMIT) --build-arg GO_ARCH=$(GOARCH) --build-arg BASE_IMAGE=$(BASE_IMAGE) --build-arg CEPH_RELEASE_RPM=$(CEPH_RELEASE_RPM) --build-arg GO_BUILD_VERBOSE=$(GO_BUILD_VERBOSE)
 
 # Build only the builder stage and tag it as the builder image. The e2e.test
 # binary can then be compiled with USE_PULLED_IMAGE=yes, reusing the Go build
