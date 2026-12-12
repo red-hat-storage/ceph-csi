@@ -8,6 +8,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    allow:
+      - dependency-type: "all"
     rebase-strategy: "disabled"
     groups:
       golang-dependencies:
@@ -62,6 +64,8 @@ updates:
     directory: "/actions/retest"
     schedule:
       interval: "weekly"
+    allow:
+      - dependency-type: "all"
     rebase-strategy: "disabled"
     labels:
       - rebase
@@ -75,6 +79,8 @@ updates:
     directory: "/api"
     schedule:
       interval: "weekly"
+    allow:
+      - dependency-type: "all"
     rebase-strategy: "disabled"
     groups:
       golang-dependencies:
@@ -101,6 +107,8 @@ updates:
     directory: "/e2e"
     schedule:
       interval: "weekly"
+    allow:
+      - dependency-type: "all"
     rebase-strategy: "disabled"
     groups:
       golang-dependencies:
@@ -132,3 +140,46 @@ updates:
       - ci/skip/e2e
     commit-message:
       prefix: "rebase"
+  # Security updates only for the supported release branches.
+  - package-ecosystem: "gomod"
+    target-branch: "release-v3.18"
+    directories:
+      - "/"
+      - "/actions/retest"
+      - "/api"
+      - "/e2e"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 1
+    allow:
+      - dependency-type: "all"
+    rebase-strategy: "disabled"
+    labels:
+      - rebase
+    commit-message:
+      prefix: "rebase"
+    ignore:
+      # prefer minor/patch updates on stable branches
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: "gomod"
+    target-branch: "release-v3.17"
+    directories:
+      - "/"
+      - "/actions/retest"
+      - "/api"
+      - "/e2e"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 1
+    allow:
+      - dependency-type: "all"
+    rebase-strategy: "disabled"
+    labels:
+      - rebase
+    commit-message:
+      prefix: "rebase"
+    ignore:
+      # prefer minor/patch updates on stable branches
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
