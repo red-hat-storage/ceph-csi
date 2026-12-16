@@ -19,6 +19,11 @@ package rbd
 import (
 	"slices"
 	"testing"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
+	rbderrors "github.com/ceph/ceph-csi/internal/rbd/errors"
 )
 
 func TestValidateStriping(t *testing.T) {
@@ -331,5 +336,14 @@ func TestUnrecognizedKeys(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestGetGRPCErrorForCreateVolumeFlattenDisabled(t *testing.T) {
+	t.Parallel()
+
+	err := getGRPCErrorForCreateVolume(rbderrors.ErrFlattenDisabled)
+	if code := status.Code(err); code != codes.FailedPrecondition {
+		t.Fatalf("getGRPCErrorForCreateVolume() code = %v, want %v", code, codes.FailedPrecondition)
 	}
 }
