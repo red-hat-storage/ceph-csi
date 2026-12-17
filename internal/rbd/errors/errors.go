@@ -77,6 +77,11 @@ var (
 	ErrStatusNotFound = errors.New("rbd image/group status not found")
 	// ErrGroupInvalidArgument is returned when an invalid operation is attempted on the group.
 	ErrGroupInvalidArgument = errors.New("rbd group invalid arguments provided")
+	// ErrFlattenDisabled is returned when an operation requires flattening an
+	// RBD image, but flattening is disabled by the DisableRBDFlatten feature
+	// gate.
+	ErrFlattenDisabled = fmt.Errorf("%w: rbd image flattening is disabled by feature gate DisableRBDFlatten",
+		ErrFailedPrecondition)
 )
 
 // ErrorCode is an interface that defines a method to return an error code.
