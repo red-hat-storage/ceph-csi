@@ -4718,6 +4718,13 @@ var _ = Describe("RBD", func() {
 		It(
 			"validate ROX restore skips flatten and RW restore flattens with trashed parents",
 			func() {
+				flattenDisabled, err := rbdFlattenDisabled(f)
+				if err != nil {
+					logAndFail("failed to read the DisableRBDFlatten feature gate: %v", err)
+				}
+				if flattenDisabled {
+					Skip("RBD flattening is disabled by the DisableRBDFlatten feature gate")
+				}
 				validateCloneDepthFlattenWithTrashedParents(f)
 			},
 		)
@@ -4734,6 +4741,28 @@ var _ = Describe("RBD", func() {
 			}
 			validateParentFastDiffRepair(f, op)
 		})
+
+		It(
+			"keep restored Block PVC data when the snapshot parent image is in trash",
+			func() {
+				// with DisableRBDFlatten=false (as yaml deployments set it) the old
+				// flattening behavior is kept and restored Block PVC data can be lost
+				flattenDisabled, err := rbdFlattenDisabled(f)
+				if err != nil {
+					logAndFail("failed to read the DisableRBDFlatten feature gate: %v", err)
+				}
+				if !flattenDisabled {
+					Skip("RBD flattening is enabled, restored Block PVC data can be lost, " +
+						"see https://github.com/ceph/ceph-csi/issues/6839")
+				}
+				// krbd maps the parent of a clone too, and refuses parents with
+				// features it does not support
+				if !kernel.CheckKernelSupport(kernelRelease, fastDiffSupport) {
+					Skip("kernel does not support fast-diff, skipping flatten gate test")
+				}
+				validateRestoredBlockDataWithTrashedParent(f)
+			},
+		)
 
 		It(
 			"validate PVC mounting if snapshot and parent PVC are deleted chained with depth 2",
@@ -7737,6 +7766,50 @@ var _ = Describe("RBD", func() {
 			err = snapshotter.TestVolumeGroupSnapshot()
 			if err != nil {
 				logAndFail("failed to test volumeGroupSnapshot: %v", err)
+			}
+		})
+
+		It("test pre-provisioned volumeGroupSnapshot", func() {
+			supported, err := librbdSupportsVolumeGroupSnapshot(f)
+			if err != nil {
+				logAndFail("failed to check for VolumeGroupSnapshot support: %v", err)
+			}
+			if !supported {
+				framework.Logf("SKIPPING: librbd does not support required VolumeGroupSnapshot function(s)")
+				return
+			}
+
+			scName := "csi-rbd-sc"
+			snapshotter, err := newRBDVolumeGroupSnapshot(f, f.UniqueName, scName, false, deployTimeout, 3, 0)
+			if err != nil {
+				logAndFail("failed to create RBDVolumeGroupSnapshot: %v", err)
+			}
+
+			err = snapshotter.TestPreProvisionedVolumeGroupSnapshot()
+			if err != nil {
+				logAndFail("failed to test pre-provisioned volumeGroupSnapshot: %v", err)
+			}
+		})
+
+		It("test volumeGroupSnapshot with legacy journal entries", func() {
+			supported, err := librbdSupportsVolumeGroupSnapshot(f)
+			if err != nil {
+				logAndFail("failed to check for VolumeGroupSnapshot support: %v", err)
+			}
+			if !supported {
+				framework.Logf("SKIPPING: librbd does not support required VolumeGroupSnapshot function(s)")
+				return
+			}
+
+			scName := "csi-rbd-sc"
+			snapshotter, err := newRBDVolumeGroupSnapshot(f, f.UniqueName, scName, false, deployTimeout, 3, 0)
+			if err != nil {
+				logAndFail("failed to create RBDVolumeGroupSnapshot: %v", err)
+			}
+
+			err = snapshotter.TestLegacyJournalVolumeGroupSnapshot()
+			if err != nil {
+				logAndFail("failed to test volumeGroupSnapshot with legacy journal entries: %v", err)
 			}
 		})
 
