@@ -54,6 +54,13 @@
 1. Added an optional `--config` command line argument to set the path of the
    Ceph-CSI config file, defaults to: `/etc/ceph-csi-config/config.json`.
 
+1. Added the `--topology-labels` flag for the RBD and CephFS drivers. It takes
+   node labels in the format `label:value,label:value` and is used instead of
+   the Kubernetes node labels to determine the topology domains. Unless
+   `--domainlabels` is set, all given labels are used as domain labels.
+   This makes topology usable on non-Kubernetes clusters, by specifying the
+   labels for an instance directly.
+
 1. `CreateVolume` and `DeleteVolume` of RBD, CephFS, NFS and NVMe-oF, and
    `ControllerModifyVolume` of CephFS and NFS, now return the gRPC code
    `Unauthenticated` when Ceph rejects the user or key, and `PermissionDenied`
@@ -81,3 +88,7 @@
   removed in a future release. Users should migrate to using host networking for
   CSI plugin pods instead. When this feature is detected, a deprecation warning
   will be logged at the WARNING level.
+- Helm charts and manual YAML deployments are deprecated in v3.19 and will
+  be removed in v3.20. The Ceph-CSI Operator is now the officially
+  supported deployment method for Kubernetes. See `deploy/DEPRECATION.md`
+  for migration guidance.
