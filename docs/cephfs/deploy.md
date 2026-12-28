@@ -1,10 +1,17 @@
 
 # CSI CephFS plugin
 
-> **Note:** The preferred deployment method for Kubernetes is the
-> [Ceph-CSI Operator](https://ceph.github.io/ceph-csi-operator), which manages
-> driver lifecycle, upgrades, and configuration automatically. The manual steps
-> below are for advanced or non-operator deployments.
+> **Warning:** This manual YAML deployment method is **DEPRECATED** and will be
+> removed in Ceph-CSI v3.20.
+>
+> The [Ceph-CSI Operator](https://ceph.github.io/ceph-csi-operator) is now the
+> only supported deployment method for Kubernetes. It provides automated
+> driver lifecycle management, upgrades, and configuration.
+>
+> These manual YAML deployment instructions are **no longer tested or
+> supported**. Please migrate to the operator. See the
+> deprecation notice in [deploy/DEPRECATION.md](../../deploy/DEPRECATION.md)
+> for migration guidance.
 
 The CSI CephFS plugin is able to both provision new CephFS volumes
 and attach and mount existing ones to workloads.
@@ -57,6 +64,7 @@ make image-cephcsi
 | `--domainlabels`          | _empty_                     | Kubernetes node labels to use as CSI domain labels for topology aware provisioning, should be a comma separated value (ex:= "failure-domain/region,failure-domain/zone")                                                                                                             |
 | `--enable-read-affinity` | `false`                       | enable read affinity                                                                                                                                                                                                                                                                 |
 | `--crush-location-labels`| _empty_                       | Kubernetes node labels that determine the CRUSH location the node belongs to, separated by ','.<br>`Note: These labels will be replaced if crush location labels are defined in the ceph-csi-config ConfigMap for the specific cluster.`                                                                                                                                                                                       |
+| `--topology-labels`      | _empty_                       | Node labels, in the format `label:value,label:value`, used instead of the Kubernetes node labels to determine the topology domains, so no Kubernetes API access is needed. Unless `--domainlabels` is set, all labels are used as domain labels (ex: `--topology-labels=failure-domain/region:eu,failure-domain/zone:ams`). If `--domainlabels` is set, its entries must match the labels exactly, including their prefix. Labels with a blank value are ignored. This makes topology usable on non-Kubernetes clusters, by specifying the labels for an instance directly. |
 | `--radosnamespacecephfs`| _empty_                       | CephFS RadosNamespace used to store CSI specific objects and keys.                                                                                                                               |
 | `--logslowopinterval`   | `30s`                         | Log slow operations at the specified rate. Operation is considered slow if it outlives its deadline.                                                                                             |
 | `--feature-gates`       | _empty_                       | Comma-separated list of feature gates (e.g., `SlowGRPCRestart=false`). Available gates: `SlowGRPCRestart` (default: `true`) — restart the process when a unary gRPC call is stuck for more than 10 minutes. |
